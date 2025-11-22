@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Klik Spelletje</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        padding-top: 30px;
+      }
+      .game-button {
+        padding: 20px 40px;
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .reset-button {
+        margin-top: 10px;
+        padding: 10px 20px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+         <h1>Puks website</h1>
+         <nav>
+          <a href="index.html">home</a>
+          <a href="pagina2.html">gorilla tag</a>
+          <a href="pagina3.html">roblox</a>
+          <a href="pagina4.html">game</a>
+         </nav>
+    </header>
+    <h1>🎮 Klik Spelletje</h1>
+
+    <div class="game-container">
+      <p>Klik zo vaak mogelijk op de knop!</p>
+      <p class="score-display">Score: <span id="score">0</span></p>
+      <p>Tijd over: <span id="timer">10</span> seconden</p>
+
+      <button id="clickButton" class="game-button">🎯 Klik hier!</button>
+      <button id="resetButton" class="reset-button">🔄 Reset</button>
+
+      <p id="message"></p>
+    </div>
+
+    <script>
+      // globale staat
+      let timeLeft = 10;
+      let timerInterval = null;
+      let gameStarted = false;
+      let score = 0;
+
+      // HTML elementen
+      const button = document.getElementById("clickButton");
+      const scoreDisplay = document.getElementById("score");
+      const resetButton = document.getElementById("resetButton");
+      const messageElement = document.getElementById("message");
+      const timerDisplay = document.getElementById("timer");
+
+      function startGame() {
+        if (gameStarted) return; // voorkom dubbel starten
+        gameStarted = true;
+
+        // direct huidige tijd tonen (voor het geval)
+        timerDisplay.textContent = timeLeft;
+
+        timerInterval = setInterval(function () {
+          timeLeft--;
+
+          // Zorg dat timeLeft nooit negatief wordt
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            timerDisplay.textContent = timeLeft;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            button.disabled = true;
+            messageElement.textContent = "⏰ Tijd is op! Score: " + score;
+            gameStarted = false;
+            return;
+          }
+
+          timerDisplay.textContent = timeLeft;
+        }, 1000);
+      }
+
+      button.addEventListener("click", function () {
+        if (!gameStarted) {
+          startGame();
+        }
+
+        const colors = [
+          "#ff6b6b",
+          "#4ecdc4",
+          "#45b7d1",
+          "#f7b731",
+          "#5f27cd",
+        ];
+        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        button.style.backgroundColor = randomColor;
+
+        score++;
+        scoreDisplay.textContent = score;
+
+        if (score === 10) {
+          messageElement.textContent = "🎉 Goed bezig! Je hebt 10 punten!";
+        } else if (score === 25) {
+          messageElement.textContent = "🔥 Wow! 25 punten al!";
+        } else if (score === 50) {
+          messageElement.textContent = "⭐ Geweldig! 50 punten!";
+        } else if (score === 100) {
+          messageElement.textContent = "🏆 KAMPIOEN! 100 punten!!!";
+        }
+      });
+
+      resetButton.addEventListener("click", function () {
+        // stop eventuele timer
+        if (timerInterval !== null) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+
+        // zet de *globale* timeLeft terug (NIET "let timeLeft")
+        timeLeft = 10;
+        timerDisplay.textContent = timeLeft;
+
+        // reset score en UI
+        score = 0;
+        scoreDisplay.textContent = score;
+        button.disabled = false;
+        gameStarted = false;
+        messageElement.textContent = "Score gereset! Begin opnieuw!";
+
+        setTimeout(function () {
+          messageElement.textContent = "";
+        }, 2000);
+      });
+    </script>
+  </body>
+</html>
